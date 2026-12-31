@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nota — Notes intelligentes</title>
+<style>
+:root{--bg:#f5f6fa;--panel:#fff;--ink:#18202f;--muted:#778092;--line:#e8eaf0;--purple:#6757e8;--purple2:#eeeaff;--shadow:0 12px 35px rgba(28,34,55,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr;max-width:1500px;margin:auto}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:27px 18px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px;font-size:23px;font-weight:800;letter-spacing:-1px}.logo{width:36px;height:36px;border-radius:12px;background:var(--purple);color:white;display:grid;place-items:center;font-weight:800}
+.new{background:var(--purple);color:white;border-radius:12px;padding:13px 15px;font-weight:700;box-shadow:0 7px 16px #6757e833}.nav{display:grid;gap:7px}.nav button{background:transparent;text-align:left;padding:11px 13px;border-radius:10px;color:#667085}.nav button.active,.nav button:hover{background:var(--purple2);color:var(--purple);font-weight:700}.nav span{margin-right:10px}
+.side-bottom{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.6;padding:10px}
+main{padding:35px clamp(20px,4vw,55px);min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px}.eyebrow{color:var(--purple);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.top h1{font-size:30px;letter-spacing:-1.2px;margin:5px 0}.subtitle{color:var(--muted);margin:0}.top-actions{display:flex;gap:10px;align-items:center}.search{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 13px;width:min(250px,35vw);outline:none}.search:focus,.field:focus,.editor:focus{border-color:#a59af5;box-shadow:0 0 0 3px #6757e815}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-head h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.note{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;min-height:165px;transition:.18s;box-shadow:0 3px 12px #1a214008}.note:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#d6d0ff}.note.selected{border-color:var(--purple);box-shadow:0 0 0 2px #6757e81a}.note-title{font-weight:750;font-size:15px;margin:0 0 9px;overflow-wrap:anywhere}.note-preview{color:#7b8494;font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:59px;white-space:pre-wrap}.note-meta{display:flex;justify-content:space-between;color:#9aa1ae;font-size:11px;margin-top:14px}.tag{color:var(--purple);background:var(--purple2);padding:4px 8px;border-radius:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow);position:sticky;top:20px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.panel-head h2{font-size:17px;margin:0}.ai-badge{font-size:11px;color:var(--purple);background:var(--purple2);padding:6px 9px;border-radius:20px;font-weight:750}.context{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5}.chat{height:255px;overflow:auto;background:#f8f8fc;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}.bubble{max-width:94%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}.user{background:var(--purple);color:#fff;align-self:flex-end}.askrow{display:flex;gap:7px;margin-top:10px}.askrow input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;outline:none;font-size:13px}.send{background:var(--purple);color:white;border-radius:10px;padding:0 14px;font-weight:700}.send:disabled{opacity:.5;cursor:wait}.api{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}.api summary{font-size:12px;color:#697386;cursor:pointer;font-weight:700}.api p{font-size:11px;line-height:1.5;color:var(--muted)}.field{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;outline:none;font-size:12px;margin-top:8px}.smallbtn{background:#f0efff;color:var(--purple);padding:8px 10px;border-radius:8px;font-size:11px;font-weight:700;margin-top:8px}
+.empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);background:#fff;border:1px dashed #d9dce5;border-radius:15px}.empty strong{display:block;color:var(--ink);margin-bottom:6px}
+.modal{position:fixed;inset:0;background:#14182766;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.dialog{width:min(650px,100%);background:#fff;border-radius:18px;padding:23px;box-shadow:0 25px 80px #10152c44}.dialog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dialog h2{margin:0;font-size:20px}.close{background:#f1f2f6;border-radius:9px;width:34px;height:34px;font-size:19px}.editor{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none;margin-bottom:10px}.editor.title{font-weight:750}.editor.body{height:260px;resize:vertical;line-height:1.6}.dialog-actions{display:flex;justify-content:space-between;gap:10px}.secondary{background:#f1f2f6;color:#515b6c;padding:11px 14px;border-radius:10px}.primary{background:var(--purple);color:white;padding:11px 16px;border-radius:10px;font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202638;color:white;padding:11px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:950px){.content{grid-template-columns:1fr}.panel{position:static}.chat{height:210px}}
+@media(max-width:650px){.app{grid-template-columns:1fr}.sidebar{padding:14px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0}.new{position:absolute;right:16px;top:14px;padding:10px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px 10px}.side-bottom{display:none}main{padding:23px 16px}.top{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.search{width:100%}.notes{grid-template-columns:1fr}.top h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">N</div> Nota</div>
+  <button class="new" id="newBtn">＋ Nouvelle note</button>
+  <nav class="nav">
+    <button class="active" data-filter="all"><span>▤</span> Toutes les notes</button>
+    <button data-filter="recent"><span>◷</span> Récentes</button>
+    <button data-filter="pinned"><span>☆</span> Favoris</button>
+  </nav>
+  <div class="side-bottom">Tes idées, bien organisées.<br>Nota garde tes notes dans ce navigateur.</div>
+</aside>
+<main>
+  <div class="top">
+    <div><div class="eyebrow">Ton espace personnel</div><h1>Mes notes</h1><p class="subtitle">Capture tes idées. Retrouve-les facilement.</p></div>
+    <div class="top-actions"><input class="search" id="search" placeholder="⌕  Rechercher une note…"></div>
+  </div>
+  <div class="content">
+    <section>
+      <div class="section-head"><h2 id="listTitle">Toutes les notes</h2><span class="count" id="count">0 note</span></div>
+      <div class="notes" id="notes"></div>
+    </section>
+    <aside class="panel">
+      <div class="panel-head"><h2>Discute avec tes notes</h2><span class="ai-badge">✦ Nota AI</span></div>
+      <p class="context" id="context">Sélectionne une note pour que Nota AI puisse t'aider à la comprendre, la résumer ou retrouver une information.</p>
+      <div class="chat" id="chat"><div class="bubble bot">Bonjour ! Je suis Nota AI. Pose-moi une question sur tes notes. ✨</div></div>
+      <div class="askrow"><input id="question" placeholder="Pose une question…" /><button class="send" id="send">↑</button></div>
+      <details class="api">
+        <summary>⚙ Configurer Nota AI (clé Google)</summary>
+        <p>Colle ici ta clé Gemini pour activer l'assistant. Pour une vraie application publiée, la clé doit être protégée côté serveur : ne partage jamais ta clé.</p>
+        <input class="field" id="apiKey" type="password" placeholder="Clé API Gemini">
+        <button class="smallbtn" id="saveKey">Utiliser cette clé dans cette session</button>
+        <p id="keyState">Aucune clé configurée.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+</div>
+<div class="modal" id="modal">
+ <div class="dialog">
+  <div class="dialog-top"><h2 id="modalTitle">Nouvelle note</h2><button class="close" id="close">×</button></div>
+  <input class="editor title" id="noteTitle" placeholder="Titre de ta note">
+  <textarea class="editor body" id="noteBody" placeholder="Écris tes idées ici…"></textarea>
+  <div class="dialog-actions"><button class="secondary" id="deleteBtn" style="display:none">Supprimer</button><div style="display:flex;gap:8px;margin-left:auto"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="save">Enregistrer</button></div></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let notes=JSON.parse(localStorage.getItem('nota_notes')||'[]'), selectedId=null, editingId=null, filter='all', apiKey='';
+const persist=()=>localStorage.setItem('nota_notes',JSON.stringify(notes));
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateLabel=t=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(new Date(t));
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function render(){
+ let q=$('search').value.toLowerCase();
+ let list=notes.filter(n=>(filter==='all'||(filter==='pinned'&&n.pinned)||(filter==='recent'&&Date.now()-n.updated<7*86400000))&&(`${n.title} ${n.body}`).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+ $('count').textContent=`${list.length} note${list.length>1?'s':''}`;
+ $('listTitle').textContent=filter==='pinned'?'Mes favoris':filter==='recent'?'Notes récentes':'Toutes les notes';
+ $('notes').innerHTML=list.length?list.map(n=>`<button class="note ${selectedId===n.id?'selected':''}" data-id="${n.id}"><div class="note-title">${escapeHTML(n.title||'Sans titre')}</div><div class="note-preview">${escapeHTML(n.body||'Aucun contenu pour le moment…')}</div><div class="note-meta"><span>${dateLabel(n.updated)}</span><span>${n.pinned?'★ Favori':'Ouvrir →'}</span></div></button>`).join(''):`<div class="empty"><strong>${q?'Aucun résultat':'Aucune note pour le moment'}</strong>${q?'Essaie un autre mot-clé.':'Crée ta première note pour commencer.'}</div>`;
+ document.querySelectorAll('.note').forEach(el=>el.onclick=()=>{selectedId=el.dataset.id;render();$('context').textContent='Nota AI répondra en priorité à partir de la note sélectionnée : '+(notes.find(n=>n.id===selectedId)?.title||'Sans titre')});
+}
+function openEditor(id=null){editingId=id;let n=notes.find(x=>x.id===id);$('modalTitle').textContent=n?'Modifier la note':'Nouvelle note';$('noteTitle').value=n?.title||'';$('noteBody').value=n?.body||'';$('deleteBtn').style.display=n?'block':'none';$('modal').classList.add('open');$('noteTitle').focus()}
+function closeEditor(){$('modal').classList.remove('open')}
+$('newBtn').onclick=()=>openEditor();$('close').onclick=$('cancel').onclick=closeEditor;
+$('save').onclick=()=>{let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('Écris au moins un élément.');return}let now=Date.now();if(editingId){let n=notes.find(x=>x.id===editingId);n.title=title||'Sans titre';n.body=body;n.updated=now}else{let n={id:crypto.randomUUID(),title:title||'Sans titre',body,created:now,updated:now,pinned:false};notes.unshift(n);selectedId=n.id}persist();closeEditor();render();toast('Note enregistrée ✓')};
+$('deleteBtn').onclick=()=>{if(!editingId)return;notes=notes.filter(n=>n.id!==editingId);if(selectedId===editingId)selectedId=null;persist();closeEditor();render();toast('Note supprimée')};
+$('notes').addEventListener('dblclick',e=>{let card=e.target.closest('.note');if(card)openEditor(card.dataset.id)});
+$('search').oninput=render;
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('notes').addEventListener('contextmenu',e=>{let card=e.target.closest('.note');if(!card)return;e.preventDefault();let n=notes.find(x=>x.id===card.dataset.id);n.pinned=!n.pinned;persist();render();toast(n.pinned?'Ajoutée aux favoris':'Retirée des favoris')});
+$('saveKey').onclick=()=>{apiKey=$('apiKey').value.trim();$('keyState').textContent=apiKey?'Clé chargée pour cette session.':'Aucune clé configurée.';toast(apiKey?'Clé chargée (non sauvegardée).':'Clé effacée.')};
+function addBubble(text,who){let d=document.createElement('div');d.className='bubble '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+async function ask(){
+ let question=$('question').value.trim();if(!question)return;
+ if(!apiKey){toast('Configure d’abord ta clé Gemini.');return}
+ if(!notes.length){toast('Ajoute une note avant de poser une question.');return}
+ let chosen=selectedId?notes.filter(n=>n.id===selectedId):notes;
+ let context=chosen.map(n=>`Titre : ${n.title}\nContenu : ${n.body}`).join('\n\n---\n\n');
+ addBubble(question,'user');$('question').value='';$('send').disabled=true;
+ let loading=document.createElement('div');loading.className='bubble bot';loading.textContent='Nota AI réfléchit…';$('chat').appendChild(loading);
+ try{
+  const prompt=`Tu es Nota AI, un assistant qui aide l'utilisateur à comprendre et exploiter ses notes. Réponds en français, clairement et sans inventer. Si l'information n'est pas dans les notes, dis-le. Voici les notes disponibles :\n\n${context}\n\nQuestion : ${question}`;
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Erreur API');
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'Je n’ai pas reçu de réponse.';
+  loading.textContent=answer;
+ }catch(e){loading.textContent='Je n’ai pas pu répondre : '+e.message}
+ finally{$('send').disabled=false;$('chat').scrollTop=$('chat').scrollHeight}
+}
+$('send').onclick=ask;$('question').onkeydown=e=>{if(e.key==='Enter')ask()};
+render();
+</script>
+</body></html>
